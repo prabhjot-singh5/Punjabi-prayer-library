@@ -1,45 +1,18 @@
-import React from 'react'
 import { Link } from 'react-router-dom';
-import { IoSettingsOutline } from "react-icons/io5";
+import { IoSettingsOutline } from 'react-icons/io5';
 
-function Header({
-  title,
-  showBack = false,
-  onSettingsClick,
-  darkMode,
-  isVisible = true
-}) {
+export default function Header({ title = 'Prayer Library', onSettingsClick }) {
   return (
-    <header
-      className={`sticky top-0 z-50 shadow-sm transition-all duration-300 ${isVisible ? "translate-y-0" : "-translate-y-full"
-        } bg-blue-900 text-white`}
-    >
-      <div className='flex items-center justify-between px-4 py-4'>
-
-        <div>
-          {showBack && (
-            <Link
-              to='/'
-              className={`text-xl text-gray-300`}
-            >
-              ←
-            </Link>
-          )}
-        </div>
-
-        <h1 className='text-xl font-semibold'>
-          {title}
-        </h1>
-
-        <button
-          onClick={onSettingsClick}
-          className={`text-2xl text-gray-300`}
-        >
-          <IoSettingsOutline size={24} />
+    <header className="topbar">
+      <div className="topbar-inner">
+        <Link to="/" className="brand" aria-label="Punjabi Prayer Library home">
+          <span className="brand-mark" aria-hidden="true">☼</span>
+          <span className="brand-copy"><strong>{title}</strong><span>Read • Reflect • Remember</span></span>
+        </Link>
+        <button className="icon-button" onClick={onSettingsClick} aria-label="Open reading settings" title="Settings">
+          <IoSettingsOutline size={21} />
         </button>
       </div>
     </header>
-  )
+  );
 }
-
-export default Header

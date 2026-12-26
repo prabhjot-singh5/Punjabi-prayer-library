@@ -1,61 +1,70 @@
-import React from 'react';
-import { Link } from "react-router-dom";
-import { prayers } from "../data/prayers.js";
-import { useState } from "react";
-import SettingsPanel from "../components/SettingsPanel";
-import Header from "../components/Header";
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { IoSearchOutline, IoChevronForward, IoHeart, IoHeartOutline } from 'react-icons/io5';
+import { prayers } from '../data/prayers.js';
+import SettingsPanel from '../components/SettingsPanel';
+import Header from '../components/Header';
 
-function Home({
-  darkMode,
-  setDarkMode,
-  fontSize,
-  setFontSize,
-}) {
+const readStored = (key) => {
+  try { return JSON.parse(localStorage.getItem(key) || '[]'); } catch { return []; }
+};
+
+export default function Home({ darkMode, setDarkMode, fontSize, setFontSize }) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('All prayers');
+  const [savedIds, setSavedIds] = useState(() => readStored('savedPrayers'));
+  const completedIds = readStored('completedPrayers');
+  const filters = ['All prayers', 'Saved', 'Completed'];
+  const visiblePrayers = useMemo(() => prayers.filter((prayer) => {
+    const matchesQuery = prayer.title.toLowerCase().includes(query.trim().toLowerCase());
+    const matchesFilter = filter === 'All prayers' || (filter === 'Saved' ? savedIds.includes(prayer.id) : completedIds.includes(prayer.id));
+    return matchesQuery && matchesFilter;
+  }), [query, filter, savedIds, completedIds]);
+  const toggleSaved = (event, id) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const next = savedIds.includes(id) ? savedIds.filter((saved) => saved !== id) : [...savedIds, id];
+    setSavedIds(next);
+    localStorage.setItem('savedPrayers', JSON.stringify(next));
+  };
 
   return (
-    <div
-      className={`min-h-screen transition-colors duration-300 ${darkMode
-        ? "bg-zinc-900 text-white"
-        : "bg-gray-100 text-black"
-        }`}
-    >
-      <Header
-        title="Punjabi Prayer Library"
-        onSettingsClick={() => setIsSettingsOpen(true)}
-        darkMode={darkMode}
-        isVisible={true}
-      />
+    <div className={`app-shell ${darkMode ? 'dark' : ''}`}>
+      <Header onSettingsClick={() => setIsSettingsOpen(true)} />
+      <main className="home-wrap">
+        <section className="welcome">
+          <div className="welcome-copy">
+            <span className="eyebrow">A quiet moment for you</span>
+            <h1>Make space for prayer.</h1>
+            <p>Find a familiar prayer, settle into the words, and return whenever you need a moment of reflection.</p>
+          </div>
+          <div className="welcome-art" aria-hidden="true">ॐ</div>
+        </section>
 
-      <div className="max-w-6xl mx-auto p-4">
-        <div className="space-y-4">
-          {prayers.map((prayer) => (
-            <Link
-              key={prayer.id}
-              to={`/prayer/${prayer.id}`}
-              className={`block p-5 rounded-2xl shadow-md active:scale-95 transition-all duration-300 ${darkMode
-                ? "bg-zinc-800 text-white border border-zinc-800"
-                : "bg-white text-black border border-gray-200"
-                }`}
-            >
-              <h2 className="text-xl font-semibold">
-                {prayer.title}
-              </h2>
-            </Link>
-          ))}
+        <div className="section-heading">
+          <div><h2>Your prayer library</h2><p>{prayers.length} prayers to read at your own pace</p></div>
+          <label className="search-box"><IoSearchOutline size={19} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search prayers" aria-label="Search prayers" /></label>
         </div>
-      </div>
+        <nav className="filters" aria-label="Prayer filters">
+          {filters.map((item) => <button key={item} onClick={() => setFilter(item)} className={`filter-chip ${filter === item ? 'active' : ''}`} aria-pressed={filter === item}>{item}</button>)}
+        </nav>
 
-      <SettingsPanel
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-        fontSize={fontSize}
-        setFontSize={setFontSize}
-      />
+        {visiblePrayers.length ? <div className="prayer-grid">
+          {visiblePrayers.map((prayer, index) => {
+            const isSaved = savedIds.includes(prayer.id);
+            const isCompleted = completedIds.includes(prayer.id);
+            return <Link key={prayer.id} to={`/prayer/${prayer.id}`} className="prayer-card">
+              <span className="card-symbol" aria-hidden="true">{index % 2 ? '✦' : 'ॐ'}</span>
+              <span className="card-text"><h3>{prayer.title}</h3><p>{isCompleted ? 'Completed · ' : ''}Punjabi prayer · Read anytime</p></span>
+              <button className={`save-button ${isSaved ? 'saved' : ''}`} onClick={(event) => toggleSaved(event, prayer.id)} aria-label={isSaved ? `Remove ${prayer.title} from saved` : `Save ${prayer.title}`} title={isSaved ? 'Remove saved prayer' : 'Save prayer'}>{isSaved ? <IoHeart /> : <IoHeartOutline />}</button>
+              <IoChevronForward className="card-arrow" />
+            </Link>;
+          })}
+        </div> : <div className="empty-state">{filter === 'Saved' ? 'Your saved prayers will appear here.' : filter === 'Completed' ? 'Prayers you finish will appear here.' : 'No prayers match your search.'}</div>}
+        <p className="bottom-note">Take your time. Your reading preferences stay saved on this device.</p>
+      </main>
+      <SettingsPanel isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} darkMode={darkMode} setDarkMode={setDarkMode} fontSize={fontSize} setFontSize={setFontSize} />
     </div>
   );
 }
-
-export default Home;

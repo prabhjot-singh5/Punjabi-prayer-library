@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Home from "./pages/Home";
 import Prayer from "./pages/Prayer";
+import "./App.css";
 
 function App() {
   const [darkMode, setDarkMode] = useState(() => {

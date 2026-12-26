@@ -1,86 +1,28 @@
-import React from 'react';
+import { IoCloseOutline } from 'react-icons/io5';
 
-function SettingsPanel({
-    isOpen,
-    onClose,
-    darkMode,
-    setDarkMode,
-    fontSize,
-    setFontSize,
-}) {
-    if (!isOpen) return null;
-
-    return (
-        <>
-            {/* Overlay */}
-            <div
-                className="fixed inset-0 bg-black/40 z-40"
-                onClick={onClose}
-            />
-
-            {/* Panel */}
-            <div
-                className={`fixed right-0 top-0 h-full w-[76vw] z-50 shadow-lg p-4 transition-colors duration-300 ${darkMode
-                    ? "bg-zinc-800 text-white"
-                    : "bg-white text-black"
-                    }`}
-            >
-                <h2 className="text-xl font-bold mb-6">
-                    Settings
-                </h2>
-
-                <div className="space-y-6">
-                    {/* Dark Mode */}
-                    <div>
-                        <p className="font-medium mb-2">
-                            Dark Mode
-                        </p>
-
-                        <button
-                            onClick={() => setDarkMode(!darkMode)}
-                            className={`px-4 py-2 rounded-lg border transition-colors ${darkMode
-                                ? "bg-zinc-700 border-zinc-600 hover:bg-zinc-600"
-                                : "bg-gray-100 border-gray-300 hover:bg-gray-200"
-                                }`}
-                        >
-                            {darkMode ? "Light Mode" : "Dark Mode"}
-                        </button>
-                    </div>
-
-                    {/* Font Size */}
-                    <div>
-                        <p className="font-medium mb-2">
-                            Font Size
-                        </p>
-
-                        <div className="flex gap-3">
-                            <button onClick={() =>
-                                setFontSize((prev) => Math.max(prev - 2, 16))
-                            }
-                                className={`px-4 py-2 rounded-lg border transition-colors ${darkMode
-                                    ? "bg-zinc-700 border-zinc-600 hover:bg-zinc-600"
-                                    : "bg-gray-100 border-gray-300 hover:bg-gray-200"
-                                    }`}
-                            >
-                                A-
-                            </button>
-
-                            <button onClick={() =>
-                                setFontSize((prev) => Math.min(prev + 2, 40))
-                            }
-                                className={`px-4 py-2 rounded-lg border transition-colors ${darkMode
-                                    ? "bg-zinc-700 border-zinc-600 hover:bg-zinc-600"
-                                    : "bg-gray-100 border-gray-300 hover:bg-gray-200"
-                                    }`}
-                            >
-                                A+
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </>
-    );
+export default function SettingsPanel({ isOpen, onClose, darkMode, setDarkMode, fontSize, setFontSize }) {
+  if (!isOpen) return null;
+  return (
+    <>
+      <button className="settings-backdrop" onClick={onClose} aria-label="Close settings" />
+      <aside className="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div className="settings-head">
+          <h2 id="settings-title">Reading settings</h2>
+          <button className="settings-close" onClick={onClose} aria-label="Close settings"><IoCloseOutline /></button>
+        </div>
+        <div className="setting-row">
+          <div><strong>Appearance</strong><small>Choose a comfortable theme</small></div>
+          <button className="action-button" onClick={() => setDarkMode(!darkMode)}>{darkMode ? '☀ Light' : '☾ Dark'}</button>
+        </div>
+        <div className="setting-row">
+          <div><strong>Text size</strong><small>Adjust prayer text</small></div>
+          <div className="setting-control">
+            <button onClick={() => setFontSize((size) => Math.max(size - 2, 16))} aria-label="Decrease text size">A−</button>
+            <span>{fontSize}px</span>
+            <button onClick={() => setFontSize((size) => Math.min(size + 2, 40))} aria-label="Increase text size">A+</button>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
 }
-
-export default SettingsPanel;
