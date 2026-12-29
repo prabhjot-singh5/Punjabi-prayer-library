@@ -46,7 +46,7 @@ export default function Home({ darkMode, setDarkMode, fontSize, setFontSize }) {
             <h1>Make space for prayer.</h1>
             <p>Find a familiar prayer, settle into the words, and return whenever you need a moment of reflection.</p>
           </div>
-          <div className="welcome-art" aria-hidden="true">ॐ</div>
+          <div className="welcome-art" aria-hidden="true">ੴ</div>
         </section>
 
         <section className="quick-row" aria-label="Quick reading">
@@ -69,11 +69,12 @@ export default function Home({ darkMode, setDarkMode, fontSize, setFontSize }) {
         </nav>
 
         {visiblePrayers.length ? <div className="prayer-grid">
-          {visiblePrayers.map((prayer, index) => {
+          {visiblePrayers.map((prayer) => {
             const isSaved = savedIds.includes(prayer.id);
             const isCompleted = completedIds.includes(prayer.id);
+            const prayerSymbol = ['hanuman-chalisa', 'lakshmi-chalisa'].includes(prayer.id) ? 'ॐ' : 'ੴ';
             return <Link key={prayer.id} to={`/prayer/${prayer.id}`} className="prayer-card">
-              <span className="card-symbol" aria-hidden="true">{index % 2 ? '✦' : 'ॐ'}</span>
+              <span className="card-symbol" aria-hidden="true">{prayerSymbol}</span>
               <span className="card-text"><h3>{prayer.title}</h3><p>{isCompleted ? 'Completed · ' : ''}Punjabi prayer · Read anytime</p></span>
               <button className={`save-button ${isSaved ? 'saved' : ''}`} onClick={(event) => toggleSaved(event, prayer.id)} aria-label={isSaved ? `Remove ${prayer.title} from saved` : `Save ${prayer.title}`} title={isSaved ? 'Remove saved prayer' : 'Save prayer'}>{isSaved ? <IoHeart /> : <IoHeartOutline />}</button>
               <IoChevronForward className="card-arrow" />
