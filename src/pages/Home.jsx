@@ -15,6 +15,13 @@ export default function Home({ darkMode, setDarkMode, fontSize, setFontSize }) {
   const [filter, setFilter] = useState('All prayers');
   const [savedIds, setSavedIds] = useState(() => readStored('savedPrayers'));
   const completedIds = readStored('completedPrayers');
+  const progressById = readStored('readingProgress');
+  const lastPrayerId = localStorage.getItem('lastPrayerId');
+  const lastPrayer = prayers.find((prayer) => prayer.id === lastPrayerId);
+  const localDay = new Date();
+  localDay.setHours(0, 0, 0, 0);
+  const todayIndex = Math.floor(localDay.getTime() / 86400000) % prayers.length;
+  const dailyPrayer = prayers[todayIndex];
   const filters = ['All prayers', 'Saved', 'Completed'];
   const visiblePrayers = useMemo(() => prayers.filter((prayer) => {
     const matchesQuery = prayer.title.toLowerCase().includes(query.trim().toLowerCase());
@@ -40,6 +47,17 @@ export default function Home({ darkMode, setDarkMode, fontSize, setFontSize }) {
             <p>Find a familiar prayer, settle into the words, and return whenever you need a moment of reflection.</p>
           </div>
           <div className="welcome-art" aria-hidden="true">ॐ</div>
+        </section>
+
+        <section className="quick-row" aria-label="Quick reading">
+          {lastPrayer && <Link to={`/prayer/${lastPrayer.id}`} className="continue-card">
+            <span className="continue-icon" aria-hidden="true">↗</span>
+            <span className="continue-copy"><span className="eyebrow">Pick up where you left off</span><strong>{lastPrayer.title}</strong><span className="progress-track"><span style={{ width: `${progressById[lastPrayer.id] || 0}%` }} /></span></span>
+            <span className="continue-percent">{progressById[lastPrayer.id] || 0}%</span>
+          </Link>}
+          <Link to={`/prayer/${dailyPrayer.id}`} className="daily-card">
+            <span className="daily-sun" aria-hidden="true">✦</span><span><span className="eyebrow">A prayer for today</span><strong>{dailyPrayer.title}</strong><small>Take a quiet moment</small></span><IoChevronForward />
+          </Link>
         </section>
 
         <div className="section-heading">
